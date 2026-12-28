@@ -77,10 +77,49 @@ func (r *Register) Normalise() {
 	}
 }
 
-// Check refuses a decoded file that is not this tool's register.
+// Check refuses a decoded file that is not this tool's register, or one whose
+// contents are damaged: a value the tool itself would never have saved must
+// not open and then crash every page, or read as a clean result.
 func (r *Register) Check() error {
 	if r.Format != Format {
 		return fmt.Errorf("it is not a PEZA/BOI tracker data file (format %q, expected %q)", r.Format, Format)
+	}
+	bad := func(format string, a ...any) error { return fmt.Errorf("it is damaged: "+format, a...) }
+	for k, v := range r.Params {
+		if d, ok := paramDef(k); ok && (v.Value < d.Min || v.Value > d.Max) {
+			return bad("%s is %d, outside %d to %d (%s)", d.Label, v.Value, d.Min, d.Max, d.Unit)
+		}
+	}
+	for _, e := range r.Sales {
+		if _, _, err := parseMonth(e.Month); err != nil {
+			return bad("sales entry #%d: %v", e.Seq, err)
+		}
+		if e.Export < 0 || e.Domestic < 0 || e.Export > MaxAmount || e.Domestic > MaxAmount {
+			return bad("sales entry #%d has an amount outside 0 to %s", e.Seq, MaxAmount)
+		}
+	}
+	for _, e := range r.Entitlements {
+		if _, _, err := checkSpan(e.From, e.To, "incentive period "+e.ID); err != nil {
+			return bad("%v", err)
+		}
+	}
+	for _, c := range r.Certificates {
+		if _, _, err := checkSpan(c.ValidFrom, c.ValidTo, "certificate "+c.Number); err != nil {
+			return bad("%v", err)
+		}
+	}
+	for _, rep := range r.Reports {
+		if _, err := rep.periods(Day(2000, 1, 1)); err != nil {
+			return bad("report %q: %v", rep.Name, err)
+		}
+	}
+	for _, f := range r.Filings {
+		if _, err := ParseDate(f.DueOn); err != nil {
+			return bad("filing #%d due date: %v", f.Seq, err)
+		}
+		if _, err := ParseDate(f.FiledOn); err != nil && !f.Withdrawn {
+			return bad("filing #%d filing date: %v", f.Seq, err)
+		}
 	}
 	return nil
 }

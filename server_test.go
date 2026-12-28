@@ -141,3 +141,28 @@ func TestStateOfEmptyTrackerIsDraftAndSaysNothingIsSetUp(t *testing.T) {
 		t.Fatal("impossible date accepted")
 	}
 }
+
+// Review: label.check and .row3 set display, which beat the hidden attribute,
+// so the "days after the period ends" rule showed for a one-time report and a
+// "Confirmed" box showed for a tool setting; and the settings showed 70.00 and
+// 100,000.00 with their unit only in a screen-reader label.
+func TestUIShowsUnitsAndHonoursHidden(t *testing.T) {
+	css, _ := webFiles.ReadFile("web/assets/app.css")
+	js, _ := webFiles.ReadFile("web/assets/app.js")
+	if !strings.Contains(string(css), "[hidden] { display: none !important; }") {
+		t.Error("app.css lets a display rule show hidden fields")
+	}
+	if !strings.Contains(string(js), `el("span", "unit", unitText[p.unit])`) {
+		t.Error("settings values are drawn without a visible unit")
+	}
+}
+
+// Review: a file with the right format tag but damaged contents opened, and
+// then every page load crashed.
+func TestDamagedContentsRefusedAtStartUp(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "d.json")
+	os.WriteFile(p, []byte(`{"format":"peza-boi-incentive-tracker-v1","params":{"export_share_bp":{"value":0,"confirmed":true}}}`), 0o600)
+	if _, err := OpenStore(p); err == nil || !strings.Contains(err.Error(), "damaged") {
+		t.Fatalf("damaged file opened: %v", err)
+	}
+}

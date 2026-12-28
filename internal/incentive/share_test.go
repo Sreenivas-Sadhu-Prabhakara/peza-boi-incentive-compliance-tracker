@@ -82,12 +82,16 @@ func TestPartialYearIsNeverFinal(t *testing.T) {
 	if b := r.BenefitsOn(Day(2026, 3, 1), feb2026); b.Status != BenefitUnknown {
 		t.Fatalf("benefits from a partial year: %+v", b)
 	}
-	// twelve months entered while the year is still running: not final either
+	// twelve months on file while the year is still running (an older file
+	// could hold a December typed in December): not final either
 	dec := Day(2026, time.December, 20)
 	r2 := New()
-	for m := 1; m <= 12; m++ {
-		r2.AddSales(fmt.Sprintf("2026-%02d", m), 1, 0, "", false, dec, "t")
+	for m := 1; m <= 11; m++ {
+		if _, err := r2.AddSales(fmt.Sprintf("2026-%02d", m), 1, 0, "", false, dec, "t"); err != nil {
+			t.Fatal(err)
+		}
 	}
+	r2.Sales = append(r2.Sales, SalesEntry{Seq: 99, Month: "2026-12", Export: 1})
 	if s := r2.ShareOf(2026, dec); s.Final || s.Status != ShareYTDAbove {
 		t.Fatalf("%+v", s)
 	}
@@ -177,6 +181,57 @@ func TestFutureMonthRefused(t *testing.T) {
 	}
 	if _, err := r.AddSales("2026-13", 1, 1, "", false, feb2026, "t"); err == nil {
 		t.Fatal("month 13 accepted")
+	}
+}
+
+// Review: December typed on 29 December counted as the whole month once the
+// year closed, and the year then read as final on a part-month figure.
+func TestMonthNotYetOverIsRefused(t *testing.T) {
+	r := New()
+	dec29 := Day(2026, time.December, 29)
+	if _, err := r.AddSales("2026-12", 1, 0, "", false, dec29, "t"); err == nil || !strings.Contains(err.Error(), "not over yet") {
+		t.Fatalf("the running month was accepted: %v", err)
+	}
+	if _, err := r.AddSales("2026-11", 1, 0, "", false, dec29, "t"); err != nil {
+		t.Fatalf("a month that has ended was refused: %v", err)
+	}
+	if _, err := r.AddSales("2026-12", 1, 0, "", false, Day(2027, time.January, 1), "t"); err != nil {
+		t.Fatalf("December refused on 1 January: %v", err)
+	}
+}
+
+// Review: a data file with this tool's tag but damaged contents opened, then
+// every page crashed (threshold 0 divides by zero, a short month string cut
+// out of range) or read clean (a negative sale, an unreadable filing date
+// judged as filed on time).
+func TestDamagedContentsAreRefused(t *testing.T) {
+	cases := map[string]func(r *Register){
+		"threshold 0":     func(r *Register) { r.Params[KeyExportShare] = ParamValue{Value: 0} },
+		"threshold 100%":  func(r *Register) { r.Params[KeyExportShare] = ParamValue{Value: 10000} },
+		"month cut short": func(r *Register) { r.Sales = append(r.Sales, SalesEntry{Seq: 1, Month: "x"}) },
+		"negative sale":   func(r *Register) { r.Sales = append(r.Sales, SalesEntry{Seq: 1, Month: "2025-05", Export: -1}) },
+		"period bad date": func(r *Register) {
+			r.Entitlements = append(r.Entitlements, Entitlement{ID: "e1", From: "2026-02-30", To: "2027-01-01"})
+		},
+		"certificate bad": func(r *Register) {
+			r.Certificates = append(r.Certificates, Certificate{Number: "c", ValidFrom: "", ValidTo: ""})
+		},
+		"report bad freq":    func(r *Register) { r.Reports = append(r.Reports, Report{Name: "q", Frequency: "weekly"}) },
+		"filing no date":     func(r *Register) { r.Filings = append(r.Filings, Filing{Seq: 1, DueOn: "2026-04-30", FiledOn: "soon"}) },
+		"filing no due date": func(r *Register) { r.Filings = append(r.Filings, Filing{Seq: 1, DueOn: "", FiledOn: "2026-04-30"}) },
+	}
+	for name, damage := range cases {
+		r := New()
+		damage(r)
+		if err := r.Check(); err == nil {
+			t.Errorf("%s: damaged file accepted", name)
+		}
+	}
+	ok := New()
+	fillYear(t, ok, 2025, 1, 1)
+	ok.Filings = append(ok.Filings, Filing{Seq: 50, DueOn: "2026-04-30", Withdrawn: true})
+	if err := ok.Check(); err != nil {
+		t.Fatalf("a sound file refused: %v", err)
 	}
 }
 

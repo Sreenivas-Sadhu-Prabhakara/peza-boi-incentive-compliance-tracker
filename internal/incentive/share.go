@@ -56,14 +56,16 @@ func (r *Register) effectiveSales() map[string]SalesEntry {
 }
 
 // AddSales appends a month's figures (or, with withdraw, takes a month out).
-// A month that has not started yet on today is refused.
+// A month that has not ended yet on today is refused: a part-month figure
+// typed on the 29th would otherwise count as the whole month once the year
+// closes, and the year would read as final on it.
 func (r *Register) AddSales(month string, export, domestic Centavos, note string, withdraw bool, today time.Time, now string) (SalesEntry, error) {
 	y, m, err := parseMonth(month)
 	if err != nil {
 		return SalesEntry{}, err
 	}
-	if Day(y, m, 1).After(today) {
-		return SalesEntry{}, fmt.Errorf("%s has not started yet (today is %s)", month, ISO(today))
+	if Day(y, m+1, 1).After(today) {
+		return SalesEntry{}, fmt.Errorf("%s is not over yet (today is %s): enter a month once it has ended, so a part-month figure is never counted as the whole month", month, ISO(today))
 	}
 	if export < 0 || domestic < 0 || export > MaxAmount || domestic > MaxAmount {
 		return SalesEntry{}, fmt.Errorf("an amount is outside 0 to %s", MaxAmount)

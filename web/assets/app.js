@@ -282,7 +282,10 @@
   /* ---------- export share ---------- */
 
   function renderShare() {
-    byId("s-month").max = state.today.slice(0, 7);
+    // only a month that has ended can be recorded
+    var ty = +state.today.slice(0, 4), tm = +state.today.slice(5, 7) - 1;
+    if (tm === 0) { ty -= 1; tm = 12; }
+    byId("s-month").max = ty + "-" + (tm < 10 ? "0" + tm : tm);
     var tc = byId("threshold-changes"); clear(tc);
     if (state.summary.thresholdChanges.length) {
       var n = el("div", "note");
@@ -483,7 +486,9 @@
       save.addEventListener("click", function () {
         after(api("PUT", "api/param", { key: p.key, value: inp.value, confirmed: cb.checked }), "Saved.");
       });
-      add(row, inp, cl, save);
+      // the unit is shown, not only read out: "0.7" typed for 70% must look wrong
+      var withUnit = add(el("div", "with-unit"), inp, unitText[p.unit] ? el("span", "unit", unitText[p.unit]) : null);
+      add(row, withUnit, cl, save);
       add(r, lab, row);
       box.appendChild(r);
     });

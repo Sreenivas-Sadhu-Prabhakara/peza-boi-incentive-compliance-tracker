@@ -1,6 +1,8 @@
 /* PEZA/BOI tracker: the few components the shared kit does not carry. Built
    from the kit's tokens so light and dark both work. No style attributes are
    used anywhere, so the strict CSP stays strict. */
+/* a display rule on a class must never show what the page hides */
+[hidden] { display: none !important; }
 
 .tabs { margin: 18px 0; }
 .panel { margin-bottom: 22px; }
@@ -90,6 +92,9 @@ ul.ticks input { margin: 0; flex: none; }
 
 .param-row { display: grid; grid-template-columns: 160px auto auto; gap: 10px; align-items: center; margin-top: 10px; }
 .param-row input[type=text] { padding: 8px 10px; }
+.with-unit { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.with-unit input { min-width: 0; flex: 1; }
+.with-unit .unit { color: var(--ink-2); font-size: .88rem; }
 .path { font-family: var(--mono); font-size: .82rem; overflow-wrap: anywhere; color: var(--ink-2); }
 
 #data-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 28ch; }
