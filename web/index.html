@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>PEZA/BOI Incentive &amp; Compliance Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> PEZA/BOI Incentives <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your tracker is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Export · Philippines</p>
+    <h1>PEZA and BOI incentive and compliance tracker</h1>
+    <p class="lede">Which income-tax incentive applies to each registered project and when it ends, whether this year's export sales share is holding at the 70% the duty and VAT benefits depend on, and which reports to PEZA, BOI or the BIR are due, each with its own checklist.</p>
+    <div class="who">
+      <span class="pill">Small PEZA- and BOI-registered export enterprises</span>
+      <span class="pill reg">RA 12066 (CREATE MORE) · NIRC Secs. 294–296, 308</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="asline">
+    <p class="who-for" id="who-for"></p>
+    <div class="field">
+      <label for="asof">As of <span class="hint">today, or another date to look ahead or back</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="overview" aria-pressed="true">Overview</button>
+    <button type="button" data-tab="incentives" aria-pressed="false">Incentives</button>
+    <button type="button" data-tab="share" aria-pressed="false">Export share</button>
+    <button type="button" data-tab="reports" aria-pressed="false">Reports &amp; checklists</button>
+    <button type="button" data-tab="rules" aria-pressed="false">Rules &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- overview -->
+  <section class="card panel" id="panel-overview">
+    <h2>Where the enterprise stands on <span id="ov-date"></span></h2>
+    <div id="ov-draft"></div>
+    <h3 class="sub">Income-tax incentive, by registered project</h3>
+    <div id="ov-projects"></div>
+    <h3 class="sub">Export sales share</h3>
+    <div id="ov-share"></div>
+    <h3 class="sub">Duty-free and VAT-free importation, 0% VAT on local purchases</h3>
+    <div id="ov-benefits"></div>
+    <h3 class="sub">Reports overdue or due soon</h3>
+    <div id="ov-reports"></div>
+    <h3 class="sub">Missed or late IPA reports (RA 12066, NIRC Sec. 308)</h3>
+    <div id="ov-viol"></div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="print">Print this summary</button></div>
+    <p class="note">This tool answers from what you type into it and nothing else. It does not decide your entitlement, does not file anything, and does not make the enterprise compliant. The deadlines are the ones you set up from your own registration terms.</p>
+  </section>
+
+  <!-- incentives -->
+  <section class="card panel" id="panel-incentives" hidden>
+    <h2>Incentive periods, from your certificate of entitlement</h2>
+    <p class="hint">Type each period exactly as your PEZA or BOI registration states it. The tool does not work out how many years you are entitled to: under RA 12066 (NIRC Sec. 296) that depends on the project's tier, location and approving body, and it is on your certificate. A period runs through the whole of its end date.</p>
+    <form id="ent-form" autocomplete="off">
+      <input type="hidden" id="ent-id">
+      <div class="row2">
+        <div class="field"><label for="ent-project">Registered project or activity</label><input type="text" id="ent-project" maxlength="200" placeholder="as named on the certificate" required></div>
+        <div class="field"><label for="ent-agency">Agency</label><select id="ent-agency"></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="ent-kind">Incentive</label><select id="ent-kind"></select></div>
+        <div class="field"><label for="ent-from">From</label><div class="inp"><input type="date" id="ent-from" required></div></div>
+        <div class="field"><label for="ent-to">To <span class="hint">last day</span></label><div class="inp"><input type="date" id="ent-to" required></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="ent-ref">Certificate or registration reference</label><input type="text" id="ent-ref" maxlength="200"></div>
+        <div class="field"><label for="ent-note">Note <span class="hint">required for "Other"</span></label><input type="text" id="ent-note" maxlength="500"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="ent-save">Save period</button>
+        <button class="btn ghost" type="button" id="ent-cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <div id="ent-list"></div>
+
+    <h3 class="sub">DTI Export Marketing Bureau certificates</h3>
+    <p class="hint">Under RA 12066 (NIRC Sec. 106(A)(2)(a)(3)), 0% VAT on local purchases needs export sales of at least 70% of the preceding year's total annual production, with the Bureau's certification. Record the certificates you hold and the dates each covers.</p>
+    <form id="cert-form" autocomplete="off">
+      <input type="hidden" id="cert-id">
+      <div class="row3">
+        <div class="field"><label for="cert-number">Certificate number</label><input type="text" id="cert-number" maxlength="100" required></div>
+        <div class="field"><label for="cert-from">Covers from</label><div class="inp"><input type="date" id="cert-from" required></div></div>
+        <div class="field"><label for="cert-to">Covers to</label><div class="inp"><input type="date" id="cert-to" required></div></div>
+      </div>
+      <div class="field"><label for="cert-note">Note</label><input type="text" id="cert-note" maxlength="300"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save certificate</button>
+        <button class="btn ghost" type="button" id="cert-cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <div id="cert-list"></div>
+  </section>
+
+  <!-- export share -->
+  <section class="card panel" id="panel-share" hidden>
+    <h2>Export sales share, by calendar year</h2>
+    <p class="hint">Enter each month's export sales and domestic sales in pesos, as two separate figures that do not overlap. The share is export ÷ (export + domestic). RA 12066 measures export sales against "total annual production": if your agency measures it another way, check with them. Convert foreign-currency sales to pesos before you type them.</p>
+    <div id="threshold-changes"></div>
+    <form id="sales-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="s-month">Month</label><div class="inp"><input type="month" id="s-month" required></div></div>
+        <div class="field"><label for="s-export">Export sales <span class="hint">PHP</span></label><input type="text" id="s-export" inputmode="decimal" placeholder="e.g. 1,250,000.00"></div>
+        <div class="field"><label for="s-domestic">Domestic sales <span class="hint">PHP</span></label><input type="text" id="s-domestic" inputmode="decimal" placeholder="0 if none"></div>
+      </div>
+      <div class="field"><label for="s-note">Reason <span class="hint">required when you correct or take out a month</span></label><input type="text" id="s-note" maxlength="300"></div>
+      <label class="check"><input type="checkbox" id="s-withdraw"> Take this month out (entered by mistake)</label>
+      <div class="btnrow"><button class="btn primary" type="submit">Record month</button></div>
+    </form>
+    <div id="years"></div>
+    <h3 class="sub">Every entry, newest first</h3>
+    <p class="hint">Entries are never edited or deleted. A correction is a new entry that supersedes the one before it, and the latest entry for a month is the one counted.</p>
+    <div id="sales-log"></div>
+  </section>
+
+  <!-- reports -->
+  <section class="card panel" id="panel-reports" hidden>
+    <h2>Periodic reports and their checklists</h2>
+    <p class="note">This tool has no built-in list of PEZA or BOI reports or their due dates. Their names, forms and deadlines could not be settled from an official source for this build, and they differ by registration. Set up each report your registration agreement, the agency's circulars or the BIR require, and say where its deadline comes from.</p>
+    <form id="rep-form" autocomplete="off">
+      <input type="hidden" id="rep-id">
+      <div class="row2">
+        <div class="field"><label for="rep-name">Report name</label><input type="text" id="rep-name" maxlength="200" placeholder="as your agency names it" required></div>
+        <div class="field"><label for="rep-agency">Filed with</label><select id="rep-agency"></select></div>
+      </div>
+      <label class="check"><input type="checkbox" id="rep-ipa"> A filing or reportorial requirement of PEZA, BOI or another IPA (counted under NIRC Sec. 308)</label>
+      <div class="row3">
+        <div class="field"><label for="rep-freq">How often</label>
+          <select id="rep-freq">
+            <option value="monthly">Monthly</option>
+            <option value="quarterly">Quarterly</option>
+            <option value="semiannual">Every six months</option>
+            <option value="annual">Annually</option>
+            <option value="once">Once</option>
+          </select></div>
+        <div class="field rep-periodic"><label for="rep-first">First period starts <span class="hint">month</span></label><div class="inp"><input type="month" id="rep-first"></div></div>
+        <div class="field rep-periodic"><label for="rep-ends">No longer required after <span class="hint">optional</span></label><div class="inp"><input type="date" id="rep-ends"></div></div>
+        <div class="field rep-once" hidden><label for="rep-fixed">Due on</label><div class="inp"><input type="date" id="rep-fixed"></div></div>
+      </div>
+      <div class="row3 rep-periodic">
+        <div class="field"><label for="rep-duekind">Due date is</label>
+          <select id="rep-duekind">
+            <option value="days-after">a number of days after the period ends</option>
+            <option value="day-of-month">a day of a month after the period ends</option>
+          </select></div>
+        <div class="field due-days"><label for="rep-days">Days after the period ends</label><input type="number" id="rep-days" min="0" max="730" step="1" value="30"></div>
+        <div class="field due-dom" hidden><label for="rep-months">Months after the period ends <span class="hint">0 = same month</span></label><input type="number" id="rep-months" min="0" max="24" step="1" value="1"></div>
+        <div class="field due-dom" hidden><label for="rep-day">Day of that month <span class="hint">31 = last day</span></label><input type="number" id="rep-day" min="1" max="31" step="1" value="15"></div>
+      </div>
+      <div class="field"><label for="rep-basis">Where this deadline comes from</label><input type="text" id="rep-basis" maxlength="300" placeholder="e.g. registration agreement clause, circular number" required></div>
+      <div class="field"><label for="rep-items">Checklist, one line per item</label><textarea id="rep-items" rows="4" placeholder="each document or step to tick before filing"></textarea></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save report</button>
+        <button class="btn ghost" type="button" id="rep-cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <div id="rep-list"></div>
+
+    <h3 class="sub">Periods</h3>
+    <div class="field narrow">
+      <label for="occ-filter">Show</label>
+      <select id="occ-filter">
+        <option value="open">Not yet filed</option>
+        <option value="all">Every period</option>
+      </select>
+    </div>
+    <div id="occ-list"></div>
+  </section>
+
+  <!-- rules -->
+  <section class="card panel" id="panel-rules" hidden>
+    <h2>Rules &amp; settings</h2>
+    <p class="hint">Every figure the tool uses, with the rule it comes from. The overview and the printed summary are stamped DRAFT until you confirm each statutory figure against the current rule. Changing a figure withdraws its confirmation unless you tick it again, and the change is logged.</p>
+    <div id="params"></div>
+    <h3 class="sub">Changes to these figures</h3>
+    <div id="param-log"></div>
+    <h3 class="sub">Enterprise</h3>
+    <form id="ent-details" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="biz-name">Enterprise name</label><input type="text" id="biz-name" maxlength="200"></div>
+        <div class="field"><label for="biz-reg">Registration reference</label><input type="text" id="biz-reg" maxlength="200"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save</button></div>
+    </form>
+    <h3 class="sub">Your data</h3>
+    <p class="hint">Everything is kept in one file on this machine, readable by your user account only. Nothing is sent anywhere. Back the file up yourself.</p>
+    <p class="path" id="data-file-full"></p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licence.</span>
+    <span>Not legal or tax advice. Check every figure against the current rule.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

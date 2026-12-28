@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>PEZA/BOI Incentive &amp; Compliance Tracker · Open MSME</title>
+<meta name="description" content="A free, offline tool for small PEZA- and BOI-registered Philippine exporters: tracks ITH, SCIT and enhanced-deduction periods, checks each year's export sales share against the 70% rule of RA 12066, and keeps report deadlines with a checklist.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> PEZA/BOI Incentives <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Export · Philippines</p>
+    <h1>PEZA and BOI incentive and compliance tracker</h1>
+    <p class="lede">A registered export enterprise keeps its tax incentives only while it keeps its export share up and its reports in. This tool shows which incentive each registered project is on and when it ends, measures each year's export sales share against the 70% rule, and keeps the report deadlines you set up, each with a checklist.</p>
+    <div class="who">
+      <span class="pill">Small PEZA- and BOI-registered export enterprises</span>
+      <span class="pill reg">RA 12066 (CREATE MORE) · NIRC Secs. 294–296, 308</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Incentive periods</h3><p>Type each ITH, SCIT or enhanced-deductions period from your certificate. It shows which applies on any date, warns before one ends, and flags overlaps, gaps and a project typed two ways.</p></div>
+      <div class="feat"><h3>Export sales share</h3><p>Enter export and domestic sales by month. The share is compared with the threshold in exact integers and shown rounded down, so 69.996% can never read as 70%. A year is judged only once all twelve months are in and the year is over.</p></div>
+      <div class="feat"><h3>What a shortfall costs</h3><p>Below the threshold, RA 12066 (NIRC Sec. 295(D)) takes away duty-free and VAT-free importation and 0% VAT on local purchases in the <em>following</em> year. The tool says which year is affected and whether a DTI Export Marketing Bureau certificate is on record.</p></div>
+      <div class="feat"><h3>Reports and checklists</h3><p>Set up each report your registration requires, with its frequency and due rule. Every period gets a checklist, a filing record and a status. Overdue reports stay overdue until a filing is recorded.</p></div>
+      <div class="feat"><h3>Missed reports, counted</h3><p>Missed or late IPA reports are listed in due-date order beside the NIRC Sec. 308 schedule: a fine of PHP 100,000, then PHP 500,000, then cancellation of the registration.</p></div>
+      <div class="feat"><h3>Nothing is quietly rewritten</h3><p>Sales figures and filings are append-only: a correction is a new entry that names the one it replaces. A filing keeps the due date it was judged against, even if you change the rule later.</p></div>
+    </div>
+
+    <h2>A worked example (made up)</h2>
+    <p>The figures here are invented to show how the tool works. Do not copy them.</p>
+    <ul>
+      <li>2025: export sales of PHP 1,250,000 and domestic sales of PHP 600,000 a month from January to June, then PHP 1,100,000 and PHP 450,000 a month from July to December. Export = 14,100,000; domestic = 6,300,000; total = 20,400,000. Share = 14,100,000 ÷ 20,400,000 = 69.117…%, shown as <strong>69.11%</strong>, which is <strong>below 70%</strong>.</li>
+      <li>Export would have had to reach 6,300,000 × 70 ÷ 30 = 14,700,000, which is <strong>PHP 600,000.00 more</strong>. The tool shows this figure.</li>
+      <li>So duty-free and VAT-free importation and 0% VAT on local purchases are not available in <strong>2026</strong>.</li>
+      <li>A quarterly PEZA report due 30 days after each quarter: the April–June report was due 30 July 2026 and was filed on 5 August, <strong>6 days late</strong>. The July–September report was due 30 October and is still unfiled on 29 December, so it is <strong>60 days overdue</strong>. The overview lists both against Sec. 308 as a first and a second violation.</li>
+    </ul>
+
+    <h2>How to run it</h2>
+    <pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/peza-boi-incentive-compliance-tracker
+cd peza-boi-incentive-compliance-tracker
+go build
+./peza-boi-incentive-compliance-tracker -addr 127.0.0.1:8080 -data ./tracker-data.json</code></pre>
+    <p>Then open http://127.0.0.1:8080. You need Go 1.25 or later. The tool uses the standard library only and makes no network call. Everything stays in the one data file, which only your user account can read.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It has no built-in list of PEZA or BOI reports or deadlines. They could not be settled from an official source, and they differ by registration. You set each one up and say where its deadline comes from.</li>
+      <li>It does not work out how many years of incentive you are entitled to. Type the periods on your certificate.</li>
+      <li>It does not compute tax, file anything or decide eligibility, and it does not make anyone compliant.</li>
+      <li>The share is export ÷ (export + domestic sales). The law's base is "total annual production". If your agency measures it another way, check with them.</li>
+      <li>Every statutory figure can be edited, and the summary is stamped DRAFT until you confirm each one.</li>
+    </ul>
+    <p>For proving zero-rated export sales and claiming the VAT refund, see the PH Export-Sales VAT Zero-Rating Substantiation &amp; Refund Pack in the <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME catalog</a>.</p>
+
+    <div class="note">Not legal or tax advice. The rules were read in RA 12066 on 29 December 2026: <a href="https://lawphil.net/statutes/repacts/ra2024/ra_12066_2024.html">lawphil.net</a>. Check every figure against the current rule before you rely on it.</div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>, free software for micro and small businesses. MIT licence.</p>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

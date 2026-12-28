@@ -1,0 +1,17 @@
+# the built binary
+/peza-boi-incentive-compliance-tracker
+/peza-boi-incentive-compliance-tracker.exe
+
+# the tracker data: the enterprise's sales and filings, never commit it
+*-data.json
+*-data.json.tmp-*
+*.json.tmp-*
+
+# scratch
+.tmp/
+
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
